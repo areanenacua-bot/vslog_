@@ -19,12 +19,12 @@ class VisitorAdmin(admin.ModelAdmin):
 
 @admin.register(Visit)
 class VisitAdmin(admin.ModelAdmin):
-    list_display = ('visitor', 'office', 'time_in', 'time_out', 'status', 'recorded_by')
-    list_filter = ('status', 'office', 'time_in', 'visitor__visitor_type')
-    search_fields = ('visitor__first_name', 'visitor__last_name', 'purpose', 'person_to_visit')
+    list_display = ('first_name', 'last_name', 'office', 'time_in', 'time_out', 'status', 'recorded_by')
+    list_filter = ('status', 'office', 'time_in', 'visitor_type')
+    search_fields = ('first_name', 'last_name', 'purpose', 'person_to_visit')
     date_hierarchy = 'time_in'
     list_select_related = ('visitor', 'office', 'recorded_by')
-    readonly_fields = ('visitor', 'office', 'recorded_by', 'purpose', 'person_to_visit', 'time_in', 'time_out', 'status')
+    readonly_fields = ('first_name', 'last_name', 'contact_number', 'address', 'visitor_type', 'visitor_type_other', 'visitor', 'office', 'recorded_by', 'purpose', 'person_to_visit', 'time_in', 'time_out', 'status')
 
     def has_add_permission(self, request):
         return False

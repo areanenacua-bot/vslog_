@@ -1,0 +1,19 @@
+{% extends 'visitors/base.html' %}
+{% block title %}{{ title }} - VSLog{% endblock %}
+{% block header_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="management-form">
+<p class="text-muted">{{ description }}</p>
+<div class="card"><div class="card-body">
+<form method="post" data-confirm-save data-confirm-title="{{ submit_label }}?" data-confirm-label="{{ submit_label }}" data-confirm-subject="{{ confirmation_subject|default:'' }}" data-confirm-message="Review the details below before confirming this change.">{% csrf_token %}
+{% include 'visitors/form_errors.html' %}
+<div class="row g-3">{% for field in form %}
+<div class="{% if field.name == 'role' or field.name == 'password1' or field.name == 'password2' or field.name == 'new_password1' or field.name == 'new_password2' %}col-12{% else %}col-md-6{% endif %}">
+<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-label="required">*</span>{% else %} <small class="text-muted">(optional)</small>{% endif %}</label>
+{% include 'visitors/field_control.html' %}
+{% if field.help_text %}<div class="small text-muted mt-1">{{ field.help_text|safe }}</div>{% endif %}
+{% if field.errors %}<div id="{{ field.auto_id }}_error" class="invalid-feedback d-block">{% for error in field.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+</div>{% endfor %}</div>
+<div class="d-flex gap-2 mt-4"><button class="btn btn-primary">{{ submit_label }}</button><a class="btn btn-outline-secondary" href="{% url cancel_url %}">Cancel</a></div>
+</form></div></div></div>
+{% endblock %}

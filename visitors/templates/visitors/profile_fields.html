@@ -1,0 +1,7 @@
+{% for field in fields %}
+<div {% if field.name == 'visitor_type_other' %}id="other-visitor-type-field"{% endif %} class="{% if field.name == 'address' or field.name == 'purpose' %}col-12{% else %}col-md-6{% endif %}">
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-label="required">*</span>{% elif field.name == 'visitor_type_other' %} <span class="text-muted small">(required for Other)</span>{% else %} <span class="text-muted small">(optional)</span>{% endif %}</label>
+    {% include 'visitors/field_control.html' %}
+    {% if field.errors %}<div id="{{ field.auto_id }}_error" class="invalid-feedback d-block">{% for error in field.errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+</div>
+{% endfor %}

@@ -6,16 +6,16 @@
 {% include 'visitors/filters.html' %}
 <div class="card shadow-sm border-0"><div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
-        <thead><tr><th>Visitor</th><th>Type</th><th>Destination / person</th><th>Purpose</th><th>Time in</th><th>Time out</th><th>Status</th><th>Recorded by</th></tr></thead>
+        <thead><tr><th scope="col">Visitor</th><th scope="col">Type</th><th scope="col">Destination / person</th><th scope="col">Purpose</th><th scope="col">Time in</th><th scope="col">Time out</th><th scope="col">Status</th><th scope="col">Recorded by</th></tr></thead>
         <tbody>
         {% for visit in visits %}
         <tr>
-            <td>{{ visit.visitor.first_name }} {{ visit.visitor.last_name }}<small class="d-block text-muted">{{ visit.visitor.contact_number }}</small></td>
-            <td>{{ visit.visitor.visitor_type_display }}</td>
+            <td>{{ visit.first_name }} {{ visit.last_name }}<small class="d-block text-muted">{{ visit.contact_number }}</small></td>
+            <td>{{ visit.visitor_type_display }}</td>
             <td>{{ visit.office.office_name }}<small class="d-block text-muted">{{ visit.person_to_visit|default:'-' }}</small></td>
-            <td>{{ visit.purpose }}</td>
-            <td class="text-nowrap">{{ visit.time_in|date:'M d, Y h:i A' }}</td>
-            <td class="text-nowrap">{{ visit.time_out|date:'M d, Y h:i A'|default:'-' }}</td>
+            <td class="visit-purpose">{{ visit.purpose }}</td>
+            <td class="time-cell">{{ visit.time_in|date:'h:i A' }}<small>{{ visit.time_in|date:'M j, Y' }}</small></td>
+            <td class="time-cell">{% if visit.time_out %}{{ visit.time_out|date:'h:i A' }}<small>{{ visit.time_out|date:'M j, Y' }}</small>{% else %}&mdash;{% endif %}</td>
             <td><span class="badge {% if visit.status == 'Inside' %}bg-success{% else %}bg-secondary{% endif %}">{{ visit.status }}</span></td>
             <td>{% firstof visit.recorded_by.get_full_name visit.recorded_by.username 'Unavailable' %}</td>
         </tr>

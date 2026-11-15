@@ -8,29 +8,39 @@
     <title>{% block title %}School Visitor Log System{% endblock %}</title>
     <link href="{% static 'visitors/vendor/bootstrap.min.css' %}" rel="stylesheet">
     <link href="{% static 'visitors/vendor/bootstrap-icons.css' %}" rel="stylesheet">
+    <link rel="preload" href="{% static 'visitors/fonts/Manrope-400.ttf' %}" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="{% static 'visitors/fonts/Manrope-700.ttf' %}" as="font" type="font/ttf" crossorigin>
     <link href="{% static 'visitors/app.css' %}" rel="stylesheet">
+    <link href="{% static 'visitors/ui.css' %}" rel="stylesheet">
 </head>
 <body>
 {% if user.is_authenticated %}
 <a class="skip-link" href="#main-content">Skip to content</a>
 <div class="app-shell">
     <aside id="sidebar" class="app-sidebar">
-        <a class="brand" href="{% url 'dashboard' %}"><img class="brand-logo" src="{% static 'visitors/msu.png' %}" alt="MSU Sultan Naga Dimaporo seal"><span>VSLog<span class="brand-caption">MSU · SULTAN NAGA DIMAPORO</span></span></a>
+        <a class="brand" href="{% url 'dashboard' %}"><img class="brand-logo" src="{% static 'visitors/msu.png' %}" alt="MSU Sultan Naga Dimaporo seal"><span>VSLog<span class="brand-caption">MSU &middot; SULTAN NAGA DIMAPORO</span></span></a>
         <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="sidebar-navigation"><i class="bi bi-list" aria-hidden="true"></i><span>Menu</span></button>
         <div id="sidebar-navigation" class="sidebar-navigation">
             <div class="sidebar-menu">
-            <p class="nav-caption">WORKSPACE</p>
             <nav aria-label="Main navigation" class="sidebar-links">
-                <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><i class="bi bi-grid" aria-hidden="true"></i>Dashboard</a>
-                <a href="{% url 'register_visitor' %}" {% if request.resolver_match.url_name == 'register_visitor' %}aria-current="page"{% endif %}><i class="bi bi-person-plus" aria-hidden="true"></i>Register Visitor</a>
-                <a href="{% url 'active_visitors' %}" {% if request.resolver_match.url_name == 'active_visitors' %}aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i>Active Visitors</a>
-                <a href="{% url 'visitor_history' %}" {% if request.resolver_match.url_name == 'visitor_history' %}aria-current="page"{% endif %}><i class="bi bi-clock-history" aria-hidden="true"></i>Visitor History</a>
-                <a href="{% url 'reports' %}" {% if request.resolver_match.url_name == 'reports' %}aria-current="page"{% endif %}><i class="bi bi-bar-chart" aria-hidden="true"></i>Reports</a>
+                <p class="nav-section-label">DAILY WORK</p>
+                <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><i class="bi bi-grid" aria-hidden="true"></i>Overview</a>
+                <a href="{% url 'register_visitor' %}" {% if request.resolver_match.url_name == 'register_visitor' %}aria-current="page"{% endif %}><i class="bi bi-person-plus" aria-hidden="true"></i>Record arrival</a>
+                <a href="{% url 'active_visitors' %}" {% if request.resolver_match.url_name == 'active_visitors' %}aria-current="page"{% endif %}><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Active visitors</a>
+                <p class="nav-section-label">VISITOR RECORDS</p>
+                <a href="{% url 'visitor_history' %}" {% if request.resolver_match.url_name == 'visitor_history' %}aria-current="page"{% endif %}><i class="bi bi-clock-history" aria-hidden="true"></i>Visit history</a>
+                <a href="{% url 'visitor_directory' %}" {% if request.resolver_match.url_name == 'visitor_directory' or request.resolver_match.url_name == 'edit_visitor' %}aria-current="page"{% endif %}><i class="bi bi-person-lines-fill" aria-hidden="true"></i>Visitor directory</a>
+                {% if user.is_staff or user.is_superuser %}
+                <p class="nav-section-label">MANAGEMENT</p>
+                <a href="{% url 'reports' %}" {% if request.resolver_match.url_name == 'reports' %}aria-current="page"{% endif %}><i class="bi bi-bar-chart" aria-hidden="true"></i>Analytics &amp; reports</a>
+                <a href="{% url 'accounts' %}" {% if request.resolver_match.url_name == 'accounts' or request.resolver_match.url_name == 'create_account' or request.resolver_match.url_name == 'edit_account' or request.resolver_match.url_name == 'account_status' or request.resolver_match.url_name == 'account_password' %}aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i>Accounts</a>
+                <a href="{% url 'offices' %}" {% if request.resolver_match.url_name == 'offices' or request.resolver_match.url_name == 'create_office' or request.resolver_match.url_name == 'edit_office' or request.resolver_match.url_name == 'delete_office' %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>Offices</a>
+                {% endif %}
             </nav>
             </div>
             <div class="sidebar-bottom">
-                <div class="sidebar-profile"><span class="account-avatar" aria-hidden="true">{{ user.first_name|default:user.username|first|upper }}</span><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.is_staff %}Administrator{% else %}Visitor desk personnel{% endif %}</small></div>
-                <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout-button" type="submit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i>Sign out</button></form>
+                <div class="sidebar-profile"><span class="account-avatar" aria-hidden="true">{{ user.first_name|default:user.username|first|upper }}</span><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.is_staff or user.is_superuser %}Administrator{% else %}Visitor desk personnel{% endif %}</small></div>
+                <form id="signout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout-button" type="submit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i>Sign out</button></form>
             </div>
         </div>
     </aside>
@@ -38,9 +48,10 @@
         <header class="topbar">
             <span class="workspace-label"><span class="status-dot"></span>School visitor desk</span>
             <form method="get" action="{% url 'visitor_history' %}" class="global-search" role="search">
-                <i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="global-search">Search visitor history</label><input id="global-search" name="q" placeholder="Search visitor history..." maxlength="200"><button type="submit" aria-label="Search visitor history"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></button>
+                <i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="global-search">Search visitor history</label><input id="global-search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search visitor history..." maxlength="200"><button type="submit" aria-label="Search visitor history"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></button>
             </form>
-            <div class="account"><span class="account-avatar" aria-hidden="true">{{ user.username|first|upper }}</span><div><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.is_staff %}Administrator{% else %}Authorized staff{% endif %}</small></div></div>
+            <a class="btn btn-primary topbar-arrival" href="{% url 'register_visitor' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Record arrival</a>
+            <div class="account"><span class="account-avatar" aria-hidden="true">{{ user.username|first|upper }}</span><div><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.is_staff or user.is_superuser %}Administrator{% else %}Authorized staff{% endif %}</small></div></div>
         </header>
         <main id="main-content" class="main-content" tabindex="-1">
             <div class="page-heading"><div><p class="eyebrow">CAMPUS OPERATIONS</p><h1>{% block header_title %}Welcome{% endblock %}</h1></div><span class="page-date"><i class="bi bi-calendar3" aria-hidden="true"></i>{% now 'D, M j, Y' %}<small>Philippine time</small></span></div>
@@ -52,6 +63,23 @@
         </main>
     </div>
 </div>
+<dialog id="save-confirmation" class="confirmation-dialog" aria-labelledby="save-confirmation-title" aria-describedby="save-confirmation-description">
+    <h2 id="save-confirmation-title" class="h5">Save changes?</h2>
+    <p id="save-confirmation-description"></p>
+    <dl id="save-confirmation-summary" class="confirmation-summary"></dl>
+    <div class="d-flex justify-content-end gap-2">
+        <button id="save-confirmation-cancel" type="button" class="btn btn-outline-secondary">Keep editing</button>
+        <button id="save-confirmation-submit" type="button" class="btn btn-primary">Confirm save</button>
+    </div>
+</dialog>
+<dialog id="signout-confirmation" class="confirmation-dialog" aria-labelledby="signout-title" aria-describedby="signout-description">
+    <h2 id="signout-title" class="h5">Sign out of VSLog?</h2>
+    <p id="signout-description">You will need to sign in again to use the visitor desk.</p>
+    <div class="d-flex justify-content-end gap-2">
+        <button id="signout-cancel" type="button" class="btn btn-outline-secondary">Cancel</button>
+        <button id="signout-confirm" type="button" class="btn btn-primary">Sign out</button>
+    </div>
+</dialog>
 {% else %}{% block unauth_content %}{% endblock %}{% endif %}
 <script src="{% static 'visitors/vendor/bootstrap.bundle.min.js' %}"></script>
 <script>
@@ -61,6 +89,22 @@
         menuButton.setAttribute('aria-expanded', String(expanded));
         document.querySelector('#sidebar-navigation').classList.toggle('is-open', expanded);
     });
+    const signoutForm = document.getElementById('signout-form');
+    const signoutDialog = document.getElementById('signout-confirmation');
+    if (signoutForm && signoutDialog) {
+        signoutForm.addEventListener('submit', event => {
+            event.preventDefault();
+            signoutDialog.showModal();
+            document.getElementById('signout-cancel').focus();
+        });
+        document.getElementById('signout-cancel').addEventListener('click', () => signoutDialog.close());
+        document.getElementById('signout-confirm').addEventListener('click', event => {
+            event.currentTarget.disabled = true;
+            signoutForm.submit();
+        });
+    }
 </script>
+<script src="{% static 'visitors/ui.js' %}"></script>
+<script src="{% static 'visitors/confirm-save.js' %}"></script>
 </body>
 </html>

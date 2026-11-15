@@ -1,14 +1,14 @@
 {% extends 'visitors/base.html' %}
-{% block title %}Register Visitor - VSLog{% endblock %}
-{% block header_title %}Register Visitor{% endblock %}
+{% block title %}Record Arrival - VSLog{% endblock %}
+{% block header_title %}Record arrival{% endblock %}
 {% block content %}
 <p class="text-muted">Locate a returning visitor or enter a new profile, then record their arrival.</p>
-<div class="card border-0 shadow-sm mb-4"><div class="card-body">
-    <h2 class="h5">Returning visitor</h2>
+<div class="card lookup-card mb-4"><div class="card-body">
+    <h2 class="h5"><i class="bi bi-person-check me-2" aria-hidden="true"></i>Returning visitor</h2>
     <form method="get" class="d-flex gap-2">
         <label class="visually-hidden" for="lookup">Visitor name or contact number</label>
         <input id="lookup" class="form-control" name="q" value="{{ query }}" placeholder="Search by full name or contact number" required maxlength="200">
-        <button class="btn btn-outline-primary">Find visitor</button>
+        <button class="btn btn-outline-primary flex-shrink-0 text-nowrap">Find visitor</button>
     </form>
     {% if query %}
     <ul class="list-group list-group-flush mt-3">
@@ -23,44 +23,29 @@
     {% endif %}
 </div></div>
 {% if not has_offices %}<div class="alert alert-warning">An administrator must add a school office before you can record a visit.</div>{% endif %}
-<div class="card border-0 shadow-sm"><div class="card-body p-4">
-    <div class="d-flex justify-content-between mb-3"><h2 class="h5">Visitor and visit details</h2><a href="{% url 'register_visitor' %}">Start new profile</a></div>
-    {% if selected or form.visitor.value %}<p class="alert alert-info">Using an existing visitor profile. Review their details before recording a new visit.</p>{% endif %}
-    <form method="post">
+<div class="card arrival-card"><div class="card-body p-4">
+    <div class="d-flex justify-content-between mb-3"><h2 class="h5">Visitor and visit details</h2><a class="text-link" href="{% url 'register_visitor' %}">Start new profile</a></div>
+    {% if selected or form.visitor.value %}<p class="alert alert-info">Returning visitor: <strong>{{ selected.first_name }} {{ selected.last_name }}</strong>. Review the profile before recording this arrival.</p>{% endif %}
+    <form method="post" data-confirm-save data-confirm-title="Record this arrival?" data-confirm-label="Record time-in" data-confirm-message="Save the visitor information and record their arrival now?">
         {% csrf_token %}{{ form.visitor }}{{ form.visitor.errors }}
-        {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
-        <div class="row g-3">
-            {% for field in form.visible_fields %}
-            <div {% if field.name == 'visitor_type_other' %}id="other-visitor-type-field"{% endif %} class="{% if field.name == 'address' or field.name == 'purpose' %}col-12{% else %}col-md-6{% endif %}">
-                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-label="required">*</span>{% elif field.name == 'visitor_type_other' %} <span class="text-muted small">(required for Other)</span>{% else %} <span class="text-muted small">(optional)</span>{% endif %}</label>
-                {{ field }}
-                {% for error in field.errors %}<div class="text-danger small" role="alert">{{ error }}</div>{% endfor %}
-            </div>
-            {% endfor %}
+        {% include 'visitors/form_errors.html' %}
+        <div class="arrival-layout">
+        <fieldset class="arrival-profile">
+            <legend class="h5 form-section-title"><span class="section-step">01</span>Visitor information</legend>
+            <p class="small text-muted">These details belong to the visitor profile. Changes apply to future visits; recorded visits keep their original details.</p>
+            <div class="row g-3">{% include 'visitors/profile_fields.html' with fields=form.profile_fields %}</div>
+        </fieldset>
+        <fieldset class="arrival-details">
+            <legend class="h5 form-section-title"><span class="section-step">02</span>Visit details</legend>
+            <p class="small text-muted">Record the purpose and destination for this arrival.</p>
+            <div class="row g-3">{% include 'visitors/profile_fields.html' with fields=form.visit_fields %}</div>
+        </fieldset>
         </div>
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+        <div class="form-actions d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
             <small class="text-muted">Arrival time and the recording staff member are saved automatically.</small>
             <button class="btn btn-primary" {% if not has_offices %}disabled{% endif %}>Record time-in</button>
         </div>
     </form>
 </div></div>
-<script>
-(() => {
-    const type = document.getElementById('id_visitor_type');
-    const wrapper = document.getElementById('other-visitor-type-field');
-    const input = document.getElementById('id_visitor_type_other');
-    function updateOtherField() {
-        const isOther = type.value === 'Other';
-        wrapper.hidden = !isOther;
-        input.disabled = !isOther;
-        input.required = isOther;
-    }
-    type.addEventListener('change', () => {
-        updateOtherField();
-        if (type.value === 'Other') input.focus();
-    });
-    window.addEventListener('pageshow', updateOtherField);
-    updateOtherField();
-})();
-</script>
+{% include 'visitors/visitor_type_script.html' %}
 {% endblock %}

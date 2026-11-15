@@ -1,0 +1,13 @@
+{% extends 'visitors/base.html' %}
+{% block title %}Edit Visitor Profile - VSLog{% endblock %}
+{% block header_title %}Edit Visitor Profile{% endblock %}
+{% block content %}
+<p class="text-muted">Update {{ visitor.first_name }} {{ visitor.last_name }}'s profile. Previously recorded visits retain their original information.</p>
+<div class="card"><div class="card-body">
+<form method="post" data-confirm-save data-confirm-title="Save visitor profile?" data-confirm-label="Save profile" data-confirm-message="Update this visitor profile? Previously recorded visits will keep their original information.">{% csrf_token %}
+{% include 'visitors/form_errors.html' %}
+<div class="row g-3">{% include 'visitors/profile_fields.html' with fields=form.profile_fields %}</div>
+<div class="d-flex gap-2 mt-4"><button class="btn btn-primary">Save profile</button><a class="btn btn-outline-secondary" href="{% url 'visitor_directory' %}">Cancel</a></div>
+</form></div></div>
+{% include 'visitors/visitor_type_script.html' %}
+{% endblock %}

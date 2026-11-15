@@ -4,3 +4,10 @@ __pycache__/
 db.sqlite3
 .vscode/
 .idea/
+.local-secret-key
+.env
+.env.*
+!.env.example
+staticfiles/
+
+.preview/polish/

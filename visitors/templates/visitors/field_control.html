@@ -1,0 +1,2 @@
+{% load visitor_tags %}
+{% if field.field.widget.input_type == 'password' %}<div class="password-control">{{ field|field_control }}<button type="button" class="password-toggle" data-password-toggle aria-controls="{{ field.id_for_label }}" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div>{% else %}{{ field|field_control }}{% endif %}

@@ -1,0 +1,19 @@
+<script>
+(() => {
+    const type = document.getElementById('id_visitor_type');
+    const wrapper = document.getElementById('other-visitor-type-field');
+    const input = document.getElementById('id_visitor_type_other');
+    function updateOtherField() {
+        const isOther = type.value === 'Other';
+        wrapper.hidden = !isOther;
+        input.disabled = !isOther;
+        input.required = isOther;
+    }
+    type.addEventListener('change', () => {
+        updateOtherField();
+        if (type.value === 'Other') input.focus();
+    });
+    window.addEventListener('pageshow', updateOtherField);
+    updateOtherField();
+})();
+</script>

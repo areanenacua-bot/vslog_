@@ -11,8 +11,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import RegistrationForm, VisitFilterForm
+from .forms import RegistrationForm, VisitorProfileForm, VisitFilterForm
+from .utils import normalize_contact
 from .models import Office, Visit, Visitor
+from .analytics import analytics_context
+from .permissions import administrator_required
 
 
 def login_view(request):
@@ -36,19 +39,21 @@ def dashboard_view(request):
     daily = dict(Visit.objects.filter(time_in__date__gte=start, time_in__date__lte=today)
                  .annotate(day=TruncDate('time_in')).values('day').annotate(total=Count('pk')).values_list('day', 'total'))
     trend = [{'date': start + timedelta(days=i), 'total': daily.get(start + timedelta(days=i), 0)} for i in range(days)]
-    type_summary = list(Visit.objects.values('visitor__visitor_type').annotate(total=Count('pk')).order_by('-total', 'visitor__visitor_type'))
+    type_summary = list(Visit.objects.values('visitor_type').annotate(total=Count('pk')).order_by('-total', 'visitor_type'))
     total_visits = sum(item['total'] for item in type_summary)
     palette = dict(zip((value for value, label in Visitor.VISITOR_TYPES),
                        ('#6D1926', '#286044', '#A65066', '#52866A', '#50101B', '#153C2C', '#84B599')))
     segments = []
     position = 0
     for item in type_summary:
-        item['color'] = palette.get(item['visitor__visitor_type'], '#84B599')
+        item['color'] = palette.get(item['visitor_type'], '#84B599')
         end = position + item['total'] / total_visits * 100
         segments.append(f"{item['color']} {position:.4f}% {end:.4f}%")
         position = end
     office_summary = list(Visit.objects.values('office__office_name').annotate(total=Count('pk')).order_by('-total', 'office__office_name')[:5])
     return render(request, 'visitors/dashboard.html', {
+        'today': today,
+        'month_start': today.replace(day=1),
         'visitors_today': Visit.objects.filter(time_in__date=today).count(),
         'currently_inside': Visit.objects.filter(status='Inside').count(),
         'completed_today': Visit.objects.filter(status='Completed', time_out__date=today).count(),
@@ -101,11 +106,13 @@ def register_visitor_view(request):
                                          purpose=data['purpose'], person_to_visit=data['person_to_visit'])
                     messages.success(request, f'Time-in recorded for {visitor.first_name} {visitor.last_name}.')
                     return redirect('active_visitors')
+    if request.method == 'POST' and form.is_bound:
+        selected = form.cleaned_data.get('visitor')
     query = request.GET.get('q', '').strip()[:200]
     matches = Visitor.objects.none()
     if query:
         matches = Visitor.objects.annotate(full_name=Concat('first_name', Value(' '), 'last_name')).filter(
-            Q(full_name__icontains=query) | Q(contact_number__icontains=query)).order_by('last_name', 'first_name')[:20]
+            Q(full_name__icontains=query) | Q(contact_number__icontains=query) | Q(contact_number=normalize_contact(query))).order_by('last_name', 'first_name')[:20]
     return render(request, 'visitors/register_visitor.html', {
         'form': form, 'matches': matches, 'query': query, 'selected': selected,
         'has_offices': Office.objects.exists(),
@@ -118,19 +125,21 @@ def active_visitors_view(request):
         raw_id = request.POST.get('visit_id', '')
         if not raw_id.isdigit():
             messages.error(request, 'Select a valid visit to record time-out.')
-            return redirect('active_visitors')
+            return redirect(request.get_full_path())
         visit = get_object_or_404(Visit.objects.select_related('visitor'), pk=raw_id)
         updated = Visit.objects.filter(pk=visit.pk, status='Inside', time_out__isnull=True).update(
             time_out=timezone.now(), status='Completed')
         if updated:
-            messages.success(request, f'Time-out recorded for {visit.visitor.first_name} {visit.visitor.last_name}.')
+            messages.success(request, f'Time-out recorded for {visit.first_name} {visit.last_name}.')
         else:
             messages.info(request, 'This visit was already completed. Its original time-out has been kept.')
-        return redirect('active_visitors')
-    form = VisitFilterForm(request.GET)
+        return redirect(request.get_full_path())
+    form = VisitFilterForm(request.GET, active_only=True)
     visits = form.filter(Visit.objects.filter(status='Inside').select_related('visitor', 'office', 'recorded_by'))
     page = Paginator(visits.order_by('-time_in', '-pk'), 25).get_page(request.GET.get('page'))
-    return render(request, 'visitors/active_visitors.html', {'active_visits': page, 'page_obj': page, 'form': form})
+    return render(request, 'visitors/active_visitors.html', {'active_visits': page, 'page_obj': page, 'form': form,
+        'inside_count': Visit.objects.filter(status='Inside').count(),
+    })
 
 
 @login_required
@@ -141,18 +150,67 @@ def visitor_history_view(request):
     return render(request, 'visitors/visitor_history.html', {'visits': page, 'page_obj': page, 'form': form})
 
 
-@login_required
+@administrator_required
 def reports_view(request):
-    form = VisitFilterForm(request.GET)
+    params = request.GET.copy()
+    today = timezone.localdate()
+    if 'date_from' not in params and 'date_to' not in params and params.get('range') != 'all':
+        params['date_from'] = (today - timedelta(days=29)).isoformat()
+        params['date_to'] = today.isoformat()
+    form = VisitFilterForm(params)
     visits = form.filter(Visit.objects.select_related('visitor', 'office'))
-    return render(request, 'visitors/reports.html', {
-        'form': form,
-        'total_visits': visits.count(),
-        'inside': visits.filter(status='Inside').count(),
-        'completed': visits.filter(status='Completed').count(),
-        'by_type': visits.values('visitor__visitor_type').annotate(total=Count('pk')).order_by('-total'),
-        'by_office': visits.values('office__office_name').annotate(total=Count('pk')).order_by('-total'),
+    context = analytics_context(visits, form)
+    presets = []
+    for label, days in [('Today', 1), ('7 days', 7), ('30 days', 30)]:
+        preset = params.copy()
+        preset.pop('page', None)
+        preset.pop('range', None)
+        preset['date_from'] = (today - timedelta(days=days - 1)).isoformat()
+        preset['date_to'] = today.isoformat()
+        presets.append({'label': label, 'url': '?' + preset.urlencode(),
+                        'selected': params.get('date_from') == preset['date_from'] and params.get('date_to') == preset['date_to']})
+    all_time = params.copy()
+    for field in ('date_from', 'date_to', 'page'):
+        all_time.pop(field, None)
+    all_time['range'] = 'all'
+    presets.append({'label': 'All time', 'url': '?' + all_time.urlencode(),
+                    'selected': not params.get('date_from') and not params.get('date_to')})
+    history_params = params.copy()
+    history_params.pop('range', None)
+    history_params.pop('page', None)
+    context.update({
+        'form': form, 'presets': presets, 'all_time': params.get('range') == 'all',
+        'history_query': history_params.urlencode(),
+        'advanced_fields': [form[name] for name in ('q', 'status', 'visitor_type', 'office', 'departure_date')],
+        'advanced_open': bool(form.errors) or any(params.get(name) for name in ('q', 'status', 'visitor_type', 'office', 'departure_date')),
     })
+    return render(request, 'visitors/reports.html', context)
+
+
+@login_required
+def visitor_directory_view(request):
+    query = request.GET.get('q', '').strip()[:200]
+    visitors = Visitor.objects.annotate(full_name=Concat('first_name', Value(' '), 'last_name'))
+    if query:
+        visitors = visitors.filter(Q(full_name__icontains=query) | Q(contact_number__icontains=query) |
+                                   Q(contact_number=normalize_contact(query)))
+    page = Paginator(visitors.order_by('last_name', 'first_name', 'pk'), 25).get_page(request.GET.get('page'))
+    return render(request, 'visitors/visitor_directory.html', {'page_obj': page, 'query': query})
+
+
+@login_required
+def edit_visitor_view(request, pk):
+    visitor = get_object_or_404(Visitor, pk=pk)
+    fields = ('first_name', 'last_name', 'contact_number', 'address', 'visitor_type', 'visitor_type_other')
+    form = VisitorProfileForm(request.POST if request.method == 'POST' else None,
+                              initial={field: getattr(visitor, field) for field in fields})
+    if request.method == 'POST' and form.is_valid():
+        for field in fields:
+            setattr(visitor, field, form.cleaned_data[field])
+        visitor.save(update_fields=fields)
+        messages.success(request, 'Visitor profile updated. Previously recorded visit details have been kept.')
+        return redirect('visitor_directory')
+    return render(request, 'visitors/edit_visitor.html', {'form': form, 'visitor': visitor})
 
 
 @login_required

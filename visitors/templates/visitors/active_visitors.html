@@ -4,7 +4,7 @@
 {% block header_title %}Active Visitors{% endblock %}
 
 {% block content %}
-<p class="text-muted">Visitors currently inside the school. Record time-out when they leave.</p>
+<p class="text-muted"><strong>{{ inside_count }}</strong> visitor{{ inside_count|pluralize }} currently inside the school. Record time-out when they leave.</p>
 {% include 'visitors/filters.html' %}
 <div class="card shadow-sm border-0">
     <div class="card-body p-0">
@@ -12,26 +12,26 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Visitor</th>
-                        <th>Type</th>
-                        <th>Destination</th>
-                        <th>Purpose</th>
-                        <th>Time In</th>
-                        <th>Recorded By</th>
-                        <th>Action</th>
+                        <th scope="col">Visitor</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Destination</th>
+                        <th scope="col">Purpose</th>
+                        <th scope="col">Time In</th>
+                        <th scope="col">Recorded By</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for visit in active_visits %}
                     <tr>
-                        <td>{{ visit.visitor.first_name }} {{ visit.visitor.last_name }}</td>
-                        <td>{{ visit.visitor.visitor_type_display }}</td>
+                        <td>{{ visit.first_name }} {{ visit.last_name }}<small class="d-block text-muted">{{ visit.contact_number }}</small></td>
+                        <td>{{ visit.visitor_type_display }}</td>
                         <td>{{ visit.office.office_name }}</td>
-                        <td>{{ visit.purpose }}</td>
-                        <td>{{ visit.time_in|date:'M d, Y h:i A' }}</td>
+                        <td class="visit-purpose">{{ visit.purpose }}</td>
+                        <td class="time-cell">{{ visit.time_in|date:'h:i A' }}<small>{{ visit.time_in|date:'M j, Y' }}</small></td>
                         <td>{% firstof visit.recorded_by.get_full_name visit.recorded_by.username 'Unavailable' %}</td>
                         <td>
-                            <form method="POST">
+                            <form method="post" class="timeout-form" data-visitor="{{ visit.first_name }} {{ visit.last_name }}" data-destination="{{ visit.office.office_name }}">
                                 {% csrf_token %}
                                 <input type="hidden" name="visit_id" value="{{ visit.visit_id }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Time Out</button>
@@ -39,7 +39,7 @@
                         </td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="7" class="text-center text-muted py-4">No visitors are currently inside the school.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">{% if form.errors %}Correct the filter errors above to display visitors.{% elif inside_count %}No active visitors match your filters. <a href="{% url 'active_visitors' %}">Clear filters</a>.{% else %}No visitors are currently inside the school.{% endif %}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -47,4 +47,28 @@
     </div>
 </div>
 {% include 'visitors/pagination.html' %}
+<dialog id="timeout-confirmation" aria-labelledby="timeout-title" aria-describedby="timeout-description" class="confirmation-dialog">
+    <h2 id="timeout-title" class="h5">Record departure?</h2>
+    <p id="timeout-description"></p>
+    <p class="small text-muted">The current departure time will be saved to this visit.</p>
+    <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-secondary" id="timeout-cancel">Cancel</button><button type="button" class="btn btn-primary" id="timeout-confirm">Record time-out</button></div>
+</dialog>
+<script>
+(() => {
+    const dialog = document.getElementById('timeout-confirmation');
+    let pendingForm;
+    document.querySelectorAll('.timeout-form').forEach(form => form.addEventListener('submit', event => {
+        event.preventDefault();
+        pendingForm = form;
+        document.getElementById('timeout-description').textContent = `${form.dataset.visitor} - ${form.dataset.destination}`;
+        dialog.showModal();
+        document.getElementById('timeout-cancel').focus();
+    }));
+    document.getElementById('timeout-cancel').addEventListener('click', () => dialog.close());
+    document.getElementById('timeout-confirm').addEventListener('click', event => {
+        event.currentTarget.disabled = true;
+        pendingForm.submit();
+    });
+})();
+</script>
 {% endblock %}
