@@ -219,3 +219,17 @@ textarea.form-control {min-height:86px;resize:vertical}
 @media (prefers-reduced-motion:reduce) {.btn {transition:none}}
 
 .visit-purpose {min-width:120px;max-width:230px;overflow-wrap:anywhere}
+
+/* Active visit duration and desk actions */
+.active-visitors-toolbar {align-items:center;margin-bottom:18px}
+.active-visitors-toolbar > p {font-size:13px;line-height:1.7;max-width:720px}
+.active-visitors-toolbar > .btn {flex-shrink:0}
+.active-visit-row td {vertical-align:middle}
+.active-duration {min-width:112px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.active-duration strong,.active-duration small {display:block}
+.active-duration strong {font-size:13px;color:var(--maroon);font-weight:700}
+.active-duration small {font-size:10px;color:var(--muted);margin-top:2px}
+@media (max-width:640px) {
+ .active-visitors-toolbar {align-items:stretch;flex-direction:column;margin-bottom:16px}
+ .active-visitors-toolbar > .btn {width:100%}
+}

@@ -4,7 +4,10 @@
 {% block header_title %}Active Visitors{% endblock %}
 
 {% block content %}
-<p class="text-muted"><strong>{{ inside_count }}</strong> visitor{{ inside_count|pluralize }} currently inside the school. Record time-out when they leave.</p>
+<div class="section-toolbar active-visitors-toolbar">
+    <p class="text-muted mb-0"><strong>{{ inside_count }}</strong> visitor{{ inside_count|pluralize }} currently inside the school. Time here is calculated from each recorded arrival.</p>
+    <a class="btn btn-primary" href="{% url 'register_visitor' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Record arrival</a>
+</div>
 {% include 'visitors/filters.html' %}
 <div class="card shadow-sm border-0">
     <div class="card-body p-0">
@@ -17,29 +20,31 @@
                         <th scope="col">Destination</th>
                         <th scope="col">Purpose</th>
                         <th scope="col">Time In</th>
+                        <th scope="col">Time Here</th>
                         <th scope="col">Recorded By</th>
                         <th scope="col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for visit in active_visits %}
-                    <tr>
+                    <tr class="active-visit-row">
                         <td>{{ visit.first_name }} {{ visit.last_name }}<small class="d-block text-muted">{{ visit.contact_number }}</small></td>
                         <td>{{ visit.visitor_type_display }}</td>
                         <td>{{ visit.office.office_name }}</td>
                         <td class="visit-purpose">{{ visit.purpose }}</td>
                         <td class="time-cell">{{ visit.time_in|date:'h:i A' }}<small>{{ visit.time_in|date:'M j, Y' }}</small></td>
+                        <td class="active-duration"><strong>{{ visit.time_in|timesince }}</strong><small>since arrival</small></td>
                         <td>{% firstof visit.recorded_by.get_full_name visit.recorded_by.username 'Unavailable' %}</td>
                         <td>
                             <form method="post" class="timeout-form" data-visitor="{{ visit.first_name }} {{ visit.last_name }}" data-destination="{{ visit.office.office_name }}">
                                 {% csrf_token %}
                                 <input type="hidden" name="visit_id" value="{{ visit.visit_id }}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Time Out</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Record time-out for {{ visit.first_name }} {{ visit.last_name }}">Time Out</button>
                             </form>
                         </td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="7" class="text-center text-muted py-4">{% if form.errors %}Correct the filter errors above to display visitors.{% elif inside_count %}No active visitors match your filters. <a href="{% url 'active_visitors' %}">Clear filters</a>.{% else %}No visitors are currently inside the school.{% endif %}</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4">{% if form.errors %}Correct the filter errors above to display visitors.{% elif inside_count %}No active visitors match your filters. <a href="{% url 'active_visitors' %}">Clear filters</a>.{% else %}No visitors are currently inside the school.{% endif %}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
