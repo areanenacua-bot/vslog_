@@ -233,3 +233,38 @@ textarea.form-control {min-height:86px;resize:vertical}
  .active-visitors-toolbar {align-items:stretch;flex-direction:column;margin-bottom:16px}
  .active-visitors-toolbar > .btn {width:100%}
 }
+
+/* Shared dashboard and workspace polish */
+.dashboard-greeting {
+ position:relative;isolation:isolate;overflow:hidden;min-height:76px;padding:16px 20px;
+ border:1px solid #E8DDBD;border-radius:13px;
+ background:linear-gradient(105deg,#FBF3D3 0%,#FFFDF7 72%);
+ box-shadow:0 3px 12px #42231B08;
+}
+.dashboard-greeting::after {
+ content:"";position:absolute;z-index:-1;right:20px;top:50%;width:58px;height:58px;
+ transform:translateY(-50%);border:1px solid #C9A63A30;border-radius:50%;
+ background:radial-gradient(circle,#E2C75630 0 25%,transparent 27% 100%);
+}
+.dashboard-greeting > span {padding:6px 10px;border:1px solid #EADFC0;border-radius:999px;background:#FFFFFFB8;color:#5E4D24}
+.dashboard-greeting .status-dot {box-shadow:0 0 0 3px #2D6E1218}
+.stat-card {transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.stat-card:hover {transform:translateY(-2px);border-color:#D7C38A;box-shadow:0 8px 20px #42231B10}
+.stat-card:focus-visible {outline:3px solid var(--gold);outline-offset:3px}
+.card {border-color:var(--line)!important;box-shadow:0 3px 12px #42231B08!important}
+.table thead th {letter-spacing:.035em}
+.table tbody tr {transition:background-color .14s ease}
+.table tbody tr:hover > * {--bs-table-bg:var(--bs-table-hover-bg)}
+.global-search {transition:border-color .16s ease,box-shadow .16s ease}
+.global-search:focus-within {box-shadow:0 0 0 3px #6D192612}
+.btn {transition:transform .14s ease,box-shadow .14s ease,background-color .14s ease,border-color .14s ease}
+.btn:active {transform:translateY(1px)}
+@media (max-width:640px) {
+ .dashboard-greeting {align-items:flex-start;flex-direction:column;padding:15px 16px;gap:8px}
+ .dashboard-greeting::after {right:14px;width:44px;height:44px}
+ .dashboard-greeting > span {font-size:11px}
+}
+@media (prefers-reduced-motion:reduce) {
+ .stat-card,.table tbody tr,.global-search,.btn {transition:none}
+ .stat-card:hover,.btn:active {transform:none}
+}
