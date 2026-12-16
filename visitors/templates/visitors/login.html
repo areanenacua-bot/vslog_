@@ -1,16 +1,27 @@
 {% extends 'visitors/base.html' %}
 {% load static %}
 {% block title %}Sign in - VSLog{% endblock %}
+{% block body_class %}login-page{% endblock %}
 {% block unauth_content %}
-<div class="login-layout">
-    <section class="login-story">
+<main class="login-layout">
+    <div class="login-orb login-orb-one" aria-hidden="true"></div><div class="login-orb login-orb-two" aria-hidden="true"></div>
+    <header class="login-header">
         <div class="brand"><img class="brand-logo" src="{% static 'visitors/msu.png' %}" alt="MSU Sultan Naga Dimaporo seal"><span>VSLog<span class="brand-caption">MSU &middot; SULTAN NAGA DIMAPORO</span></span></div>
-        <h1>Every visit.<br>A warm welcome.<br>A safer campus.</h1>
-        <p>A simpler way to welcome visitors, organize their visits, and know who's inside your school.</p>
-        <div class="login-note"><i class="bi bi-shield-check me-2" aria-hidden="true"></i>Built for your school's everyday visitor desk.</div>
+        <span class="login-header-label"><i class="bi bi-journal-check" aria-hidden="true"></i> School visitor log system</span>
+    </header>
+    <section class="login-story" aria-labelledby="login-welcome">
+        <span class="login-kicker"><i class="bi bi-shield-check" aria-hidden="true"></i> FOR AUTHORIZED PERSONNEL</span>
+        <h1 id="login-welcome">A warm welcome.<br><span>A well-kept visitor log.</span></h1>
+        <p>Keep your campus visitor desk organized, from the first arrival to the last departure.</p>
+        <div class="login-features" aria-label="Visitor desk tasks">
+            <div><i class="bi bi-person-plus" aria-hidden="true"></i><span>Record<br>arrivals</span></div>
+            <div><i class="bi bi-door-open" aria-hidden="true"></i><span>Monitor<br>active visits</span></div>
+            <div><i class="bi bi-journal-text" aria-hidden="true"></i><span>Find visit<br>records</span></div>
+        </div>
     </section>
-    <section class="login-form-area"><div class="login-form">
-        <p class="eyebrow">AUTHORIZED PERSONNEL</p><h2>Visitor desk sign in</h2><p class="text-muted mb-4">Welcome back. Sign in with your assigned account to manage campus arrivals and departures.</p>
+    <section class="login-form-area" aria-labelledby="login-title"><div class="login-form">
+        <div class="login-form-icon" aria-hidden="true"><i class="bi bi-person-check"></i></div>
+        <h2 id="login-title">Visitor desk sign in</h2><p class="login-form-intro">Sign in with your assigned school account.</p>
         {% for message in messages %}<div class="alert alert-danger" role="alert">{{ message }}</div>{% endfor %}
         <form method="post">
             {% csrf_token %}
@@ -18,7 +29,8 @@
             <div class="mb-4"><label for="password" class="form-label">Password</label><div class="password-control"><input data-sensitive="true" type="password" class="form-control" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="password-toggle" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
             <button type="submit" class="btn btn-primary">Sign in to visitor desk <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
         </form>
-        <p class="login-footnote"><i class="bi bi-lock me-1" aria-hidden="true"></i>For authorized school personnel.<br>Need an account or password assistance? Contact your school administrator.</p>
+        <p class="login-footnote"><i class="bi bi-lock me-1" aria-hidden="true"></i> For authorized school personnel.<br>Need an account or password assistance? Contact your school administrator.</p>
     </div></section>
-</div>
+    <footer class="login-footer"><span>VSLog &middot; School Visitor Log Management System</span><span>MSU Sultan Naga Dimaporo</span></footer>
+</main>
 {% endblock %}

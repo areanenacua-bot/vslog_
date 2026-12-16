@@ -50,6 +50,18 @@ class VisitorWorkflowTests(TestCase):
         self.assertEqual(Visitor.objects.count(), 1)
         self.assertEqual(Visit.objects.count(), 2)
 
+    def test_history_search_includes_directory_profiles_and_arrival_action(self):
+        visitor = Visitor.objects.create(first_name='Maria', last_name='Santos',
+            contact_number='+639171234567', visitor_type='Guest')
+        response = self.client.get(reverse('visitor_history'), {'q': 'Maria'})
+        self.assertContains(response, 'Matching visitor profiles')
+        self.assertContains(response, reverse('register_visitor') + '?visitor=' + str(visitor.pk))
+        self.assertContains(response, 'No matching visit records.')
+        arrival = self.client.get(reverse('register_visitor'), {'visitor': visitor.pk})
+        self.assertEqual(arrival.context['form'].initial['first_name'], 'Maria')
+        self.assertContains(self.client.get(reverse('visitor_history'), {'q': 'nobody'}),
+                            'No matching profiles in the directory.')
+
     def test_reuse_exact_profile_without_selected_id_and_block_duplicate_arrival(self):
         self.register()
         response = self.register()

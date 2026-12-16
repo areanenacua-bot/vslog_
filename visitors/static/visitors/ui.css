@@ -268,3 +268,122 @@ textarea.form-control {min-height:86px;resize:vertical}
  .stat-card,.table tbody tr,.global-search,.btn {transition:none}
  .stat-card:hover,.btn:active {transform:none}
 }
+
+/* Dashboard overview: compact cards and a clear, chart-first workspace. */
+.dashboard-page .main-content {max-width:1600px;margin:0 auto}
+.dashboard-page .dashboard-greeting {position:relative;overflow:hidden;min-height:136px;padding:25px 28px;margin-bottom:20px;border:1px solid #efe2c4;border-radius:14px;background:linear-gradient(110deg,#fbf3d3 0%,#f9ece6 68%,#f3dfe1 100%)}
+.dashboard-page .dashboard-greeting::after {width:145px;height:145px;right:24px;top:-45px;border:25px solid #e2c75635;background:#6d19260c;box-shadow:55px 66px 0 -35px #6d19261a}
+.dashboard-page .greeting-label {display:block;color:#8b6e31;font-size:10px;font-weight:700;letter-spacing:1.1px;margin-bottom:7px}
+.dashboard-page .dashboard-greeting h2 {position:relative;z-index:1;font-size:24px;font-weight:700;color:var(--ink);margin:0 0 6px}
+.dashboard-page .dashboard-greeting p {position:relative;z-index:1;font-size:13px;color:var(--muted)}
+.dashboard-page .dashboard-greeting > span {position:relative;z-index:1;margin-right:140px}
+.dashboard-page .dashboard-board {grid-template-columns:minmax(0,1fr) 270px;gap:18px}
+.dashboard-page .dashboard-primary {display:flex;flex-direction:column}
+.dashboard-page .stats-grid {order:0;gap:12px;margin-bottom:18px}
+.dashboard-page .charts-grid {order:1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:18px}
+.dashboard-page .lower-grid {order:2;margin-bottom:0}
+.dashboard-page .stat-card {min-height:135px;padding:16px;border-radius:12px;background:#fff;border:1px solid #f0e8dd;box-shadow:0 5px 20px #50251b08}
+.dashboard-page .stat-top {flex-direction:column-reverse;align-items:flex-start;gap:10px}
+.dashboard-page .stat-icon {width:32px;height:32px;border-radius:10px;background:#f7e9eb;color:#6d1926}
+.dashboard-page .stat-card:nth-child(2) .stat-icon {background:#eaf3df;color:#2d6e12}
+.dashboard-page .stat-card:nth-child(3) .stat-icon {background:#fbf3d3;color:#8b6e31}
+.dashboard-page .stat-card:nth-child(4) .stat-icon {background:#f3e8e9;color:#6d1926}
+.dashboard-page .stat-value {font-size:27px;line-height:1.2;margin:4px 0;color:var(--ink)}
+.dashboard-page .stat-label,.dashboard-page .stat-caption {font-size:11px}
+.dashboard-page .card {border:1px solid #f0e8dd;border-radius:12px;box-shadow:0 5px 20px #50251b08;overflow:hidden}
+.dashboard-page .panel-heading {padding:19px 20px 0}
+.dashboard-page .panel-heading h2 {font-size:15px}
+.dashboard-page .panel-heading p {font-size:11px;margin-top:4px}
+.dashboard-page .trend-summary {padding-top:12px}
+.dashboard-page .trend-summary strong {font-size:22px}
+.dashboard-page .trend-chart {height:135px;margin-top:12px;background:repeating-linear-gradient(to top,transparent 0,transparent 33px,#f2ebe2 33px,#f2ebe2 34px)}
+.dashboard-page .trend-fill {background:linear-gradient(#d4a8ac,#eedbdd)}
+.dashboard-page .trend-column:last-child .trend-fill {background:var(--maroon)}
+.dashboard-page .distribution {flex-direction:row;gap:20px;padding:24px 18px}
+.dashboard-page .donut {width:120px}
+.dashboard-page .donut::before {inset:17px}
+.dashboard-page .donut-center strong {font-size:23px}
+.dashboard-page .type-legend {gap:8px}
+.dashboard-page .type-legend li {font-size:11px}
+.dashboard-page .type-legend strong {font-size:12px}
+.dashboard-page .dashboard-rail {gap:16px}
+.dashboard-page .desk-action-card {position:relative;overflow:hidden;padding:22px;border-radius:12px;background:linear-gradient(145deg,#55121c,#792b36)}
+.dashboard-page .desk-action-card::after {content:'';position:absolute;width:125px;height:125px;right:-55px;top:-45px;border:18px solid #e2c75635;border-radius:50%;pointer-events:none}
+.dashboard-page .desk-action-card h2 {font-size:19px}
+.dashboard-page .desk-action-card > p:not(.eyebrow) {font-size:12px}
+.dashboard-page .desk-action-card .btn {font-size:12px}
+.dashboard-page .desk-shortcuts > a {padding:11px 18px;font-size:12px}
+.dashboard-page .desk-shortcuts small {font-size:11px}
+.dashboard-page .office-list li {padding:12px 0}
+@media (max-width:1350px) and (min-width:1001px) {
+ .dashboard-page .stats-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+ .dashboard-page .charts-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:1000px) {
+ .dashboard-page .dashboard-board {grid-template-columns:minmax(0,1fr)}
+ .dashboard-page .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px) {
+ .dashboard-page .dashboard-greeting {min-height:125px;padding:20px}
+ .dashboard-page .dashboard-greeting h2 {font-size:20px}
+ .dashboard-page .dashboard-greeting::after {width:100px;height:100px;right:-30px;top:-25px}
+ .dashboard-page .charts-grid {grid-template-columns:minmax(0,1fr)}
+ .dashboard-page .distribution {flex-direction:column}
+ .dashboard-page .stat-card {min-height:130px}
+}
+
+/* Sign-in screen */
+.login-page {background:#f8f0e3}
+.login-page .login-layout {position:relative;isolation:isolate;overflow:hidden;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);grid-template-rows:auto 1fr auto;column-gap:clamp(40px,8vw,130px);align-items:center;padding:32px clamp(28px,8vw,130px) 24px;background:radial-gradient(ellipse at 25% 18%,#f8dfc7 0,transparent 42%),linear-gradient(135deg,#fffaf2,#f8ecdf 62%,#f5e3d4)}
+.login-page .login-header,.login-page .login-footer {grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:1}
+.login-page .brand {display:flex;align-items:center;gap:10px;padding:0;color:var(--ink);font-size:21px;line-height:1.15}
+.login-page .brand-logo {width:45px;height:45px;object-fit:contain}
+.login-page .brand-caption {display:block;color:var(--muted);font-size:9px;letter-spacing:.5px;margin-top:4px}
+.login-header-label {font-size:11px;font-weight:700;color:#725e56;padding:8px 12px;background:#ffffffa6;border:1px solid #fff;border-radius:30px}
+.login-header-label i {color:var(--maroon);margin-right:5px}
+.login-page .login-story {position:relative;z-index:1;display:block;padding:48px 0;background:transparent;color:var(--ink);max-width:650px;animation:login-rise .6s ease-out both}
+.login-kicker {display:inline-flex;align-items:center;gap:7px;padding:7px 11px;background:#fff9f4;border:1px solid #ecd8cb;border-radius:30px;color:var(--maroon);font-size:10px;font-weight:700;letter-spacing:.7px}
+.login-page .login-story h1 {margin:22px 0 18px;font-size:clamp(35px,4.2vw,58px);line-height:1.16;letter-spacing:-1.8px}
+.login-page .login-story h1 span {color:var(--maroon)}
+.login-page .login-story > p {max-width:460px;margin:0;color:#776769;font-size:15px;line-height:1.8}
+.login-features {display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.login-features > div {display:flex;align-items:center;gap:10px;min-width:132px;padding:12px 14px;background:#ffffffad;border:1px solid #fff;border-radius:11px;box-shadow:0 8px 24px #6d192608;color:#4e3d3f;font-size:11px;font-weight:700;line-height:1.45}
+.login-features i {font-size:20px;color:var(--maroon)}
+.login-page .login-form-area {position:relative;z-index:1;display:block;padding:0;background:transparent;animation:login-rise .7s .1s ease-out both}
+.login-page .login-form {width:100%;max-width:none;padding:36px; border:1px solid #ffffffd9;border-radius:20px;background:#fffdfaf2;box-shadow:0 24px 65px #6d19261c}
+.login-form-icon {display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;border-radius:15px;background:var(--maroon);color:white;font-size:24px;box-shadow:0 8px 18px #6d19262a}
+.login-page .login-form h2 {text-align:center;font-size:22px;margin:0}
+.login-form-intro {text-align:center;color:var(--muted);font-size:12px;margin:7px 0 28px}
+.login-page .login-form .form-control {background:#faf6f1;border-color:#eee4dc}
+.login-page .login-form .form-control:focus {background:#fff;border-color:var(--maroon)}
+.login-page .login-form .btn {margin-top:0;min-height:48px;font-size:13px}
+.login-page .login-footnote {margin:22px 0 0;padding-top:18px;text-align:center;font-size:11px;line-height:1.8}
+.login-footer {color:#897a76;font-size:10px}
+.login-orb {position:absolute;z-index:0;border-radius:50%;pointer-events:none}
+.login-orb-one {width:280px;height:280px;left:-130px;top:18%;background:#ffffff70}
+.login-orb-two {width:260px;height:260px;left:43%;bottom:-150px;background:#fff9f2a8;animation:login-float 8s ease-in-out infinite}
+@keyframes login-rise {from {opacity:0;transform:translateY(14px)} to {opacity:1;transform:translateY(0)}}
+@keyframes login-float {50% {transform:translateY(-18px)}}
+@media (max-width:850px) {
+ .login-page .login-layout {grid-template-columns:minmax(0,1fr);gap:0;padding:24px clamp(20px,6vw,48px)}
+ .login-page .login-header,.login-page .login-footer {grid-column:1}
+ .login-page .login-story {padding:55px 0 30px}
+ .login-page .login-form-area {width:100%;max-width:520px;margin:0 auto 40px}
+ .login-page .login-story h1 {font-size:clamp(34px,7vw,48px)}
+}
+@media (max-width:480px) {
+ .login-header-label {display:none}
+ .login-page .login-story {padding-top:42px}
+ .login-page .login-story h1 {letter-spacing:-1px}
+ .login-features {gap:8px;margin-top:24px}
+ .login-features > div {min-width:0;flex:1;padding:10px 8px;font-size:10px}
+ .login-features i {font-size:17px}
+ .login-page .login-form {padding:26px 22px}
+ .login-page .login-footer {align-items:flex-start;flex-direction:column;gap:3px}
+}
+@media (prefers-reduced-motion:reduce) {
+ .login-page .login-story,.login-page .login-form-area,.login-orb-two {animation:none}
+}
+
+/* Keep the two dashboard rail cards side by side on tablet screens. */
+@media (min-width:641px) and (max-width:1000px) { .dashboard-page .dashboard-rail > :last-child {grid-column:auto} }

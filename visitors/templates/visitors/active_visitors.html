@@ -6,7 +6,6 @@
 {% block content %}
 <div class="section-toolbar active-visitors-toolbar">
     <p class="text-muted mb-0"><strong>{{ inside_count }}</strong> visitor{{ inside_count|pluralize }} currently inside the school. Time here is calculated from each recorded arrival.</p>
-    <a class="btn btn-primary" href="{% url 'register_visitor' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Record arrival</a>
 </div>
 {% include 'visitors/filters.html' %}
 <div class="card shadow-sm border-0">

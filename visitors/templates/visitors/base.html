@@ -13,7 +13,7 @@
     <link href="{% static 'visitors/app.css' %}" rel="stylesheet">
     <link href="{% static 'visitors/ui.css' %}" rel="stylesheet">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 {% if user.is_authenticated %}
 <a class="skip-link" href="#main-content">Skip to content</a>
 <div class="app-shell">
@@ -39,7 +39,6 @@
             </nav>
             </div>
             <div class="sidebar-bottom">
-                <div class="sidebar-profile"><span class="account-avatar" aria-hidden="true">{{ user.first_name|default:user.username|first|upper }}</span><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.is_staff or user.is_superuser %}Administrator{% else %}Visitor desk personnel{% endif %}</small></div>
                 <form id="signout-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout-button" type="submit"><i class="bi bi-box-arrow-left" aria-hidden="true"></i>Sign out</button></form>
             </div>
         </div>
@@ -48,7 +47,7 @@
         <header class="topbar">
             <span class="workspace-label"><span class="status-dot"></span>School visitor desk</span>
             <form method="get" action="{% url 'visitor_history' %}" class="global-search" role="search">
-                <i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="global-search">Search visitor history</label><input id="global-search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search visitor history..." maxlength="200"><button type="submit" aria-label="Search visitor history"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></button>
+                <i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="global-search">Search visitors and visit history</label><input id="global-search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search visitors and visit history..." maxlength="200"><button type="submit" aria-label="Search visitors and visit history"><i class="bi bi-arrow-return-left" aria-hidden="true"></i></button>
             </form>
             <a class="btn btn-primary topbar-arrival" href="{% url 'register_visitor' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Record arrival</a>
             <div class="account"><span class="account-avatar" aria-hidden="true">{{ user.username|first|upper }}</span><div><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.is_staff or user.is_superuser %}Administrator{% else %}Authorized staff{% endif %}</small></div></div>

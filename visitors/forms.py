@@ -102,10 +102,13 @@ class VisitFilterForm(BootstrapForm):
             return visits.none()
         data = self.cleaned_data
         if data['q']:
-            visits = visits.annotate(full_name=Concat('first_name', Value(' '), 'last_name')).filter(
-                Q(full_name__icontains=data['q']) | Q(contact_number__icontains=data['q']) |
-                Q(contact_number=normalize_contact(data['q'])) |
-                Q(purpose__icontains=data['q']) | Q(person_to_visit__icontains=data['q']))
+            query = data['q']
+            criteria = (Q(full_name__icontains=query) | Q(contact_number__icontains=query) |
+                        Q(purpose__icontains=query) | Q(person_to_visit__icontains=query))
+            normalized = normalize_contact(query)
+            if normalized and normalized != '+':
+                criteria |= Q(contact_number=normalized)
+            visits = visits.annotate(full_name=Concat('first_name', Value(' '), 'last_name')).filter(criteria)
         for field in ('status', 'office'):
             if data.get(field):
                 visits = visits.filter(**{field: data[field]})

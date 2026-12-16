@@ -87,3 +87,38 @@ class AnalyticsTests(TestCase):
         self.assertEqual(sum(item['total'] for item in response.context['trend']), 4)
         types = {item['visitor_type']: item['total'] for item in response.context['by_type']}
         self.assertEqual(types['Parent/Guardian'], 3)
+
+    def test_recorded_arrival_and_departure_update_dashboard_and_reports(self):
+        response = self.client.post(reverse('register_visitor'), {
+            'first_name': 'Carla', 'last_name': 'New', 'contact_number': '09191234567',
+            'address': 'Town', 'visitor_type': 'Guest', 'purpose': 'Meeting',
+            'office': self.office.pk, 'person_to_visit': '',
+        })
+        self.assertRedirects(response, reverse('active_visitors'))
+        visit = Visit.objects.get(first_name='Carla')
+        dashboard = self.client.get(reverse('dashboard'))
+        report = self.client.get(reverse('reports'), {'range': 'all', 'q': 'Carla'})
+        self.assertEqual(dashboard.context['currently_inside'], 2)
+        self.assertEqual(report.context['total_visits'], 1)
+        self.assertEqual(report.context['inside'], 1)
+        self.client.post(reverse('active_visitors'), {'visit_id': visit.pk})
+        report = self.client.get(reverse('reports'), {'range': 'all', 'q': 'Carla'})
+        self.assertEqual(report.context['completed'], 1)
+        self.assertEqual(report.context['inside'], 0)
+        self.assertEqual(self.client.get(reverse('dashboard')).context['currently_inside'], 1)
+        self.assertEqual(self.client.get(reverse('visitor_history') + '?' + report.context['history_query']).context['page_obj'].paginator.count, 1)
+
+    def test_text_search_does_not_match_blank_contact_numbers(self):
+        Visitor.objects.filter(pk=self.bob.pk).update(contact_number='')
+        Visit.objects.filter(visitor=self.bob).update(contact_number='')
+        self.assertEqual(self.client.get(reverse('reports'), {'range': 'all', 'q': 'nobody'}).context['total_visits'], 0)
+        self.assertEqual(self.client.get(reverse('visitor_directory'), {'q': 'nobody'}).context['page_obj'].paginator.count, 0)
+        self.assertEqual(len(self.client.get(reverse('register_visitor'), {'q': 'nobody'}).context['matches']), 0)
+
+    def test_empty_end_only_report_has_a_valid_chart_period(self):
+        end = self.today - timedelta(days=100)
+        response = self.client.get(reverse('reports'), {'date_to': end.isoformat()})
+        self.assertEqual(response.context['total_visits'], 0)
+        self.assertEqual(response.context['period_end'], end)
+        self.assertLessEqual(response.context['period_start'], end)
+        self.assertTrue(response.context['trend'])

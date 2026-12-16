@@ -4,6 +4,12 @@
 {% block content %}
 <p class="text-muted">Review recorded arrivals and departures. Date filters use the arrival date in Philippine time.</p>
 {% include 'visitors/filters.html' %}
+{% if profile_query %}
+<section class="card mb-4" aria-labelledby="matching-profiles-heading"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h2 class="h5 mb-1" id="matching-profiles-heading">Matching visitor profiles</h2><p class="small text-muted mb-0">Current directory profiles matching the name or contact search. Visit filters apply to history below.</p></div><a class="text-link" href="{% url 'visitor_directory' %}?q={{ profile_query|urlencode }}">View all directory matches <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+    {% for visitor in matching_profiles %}<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 border-top"><div><strong>{{ visitor.first_name }} {{ visitor.last_name }}</strong><small class="d-block text-muted">{{ visitor.contact_number }} &middot; {{ visitor.visitor_type_display }}</small></div><a class="btn btn-sm btn-outline-primary" href="{% url 'register_visitor' %}?visitor={{ visitor.pk }}">Record arrival</a></div>{% empty %}<p class="small text-muted mb-0">No matching profiles in the directory.</p>{% endfor %}
+</div></section>
+{% endif %}
 <div class="card shadow-sm border-0"><div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
         <thead><tr><th scope="col">Visitor</th><th scope="col">Type</th><th scope="col">Destination / person</th><th scope="col">Purpose</th><th scope="col">Time in</th><th scope="col">Time out</th><th scope="col">Status</th><th scope="col">Recorded by</th></tr></thead>

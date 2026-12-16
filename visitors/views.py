@@ -72,6 +72,14 @@ def dashboard_view(request):
     })
 
 
+def matching_visitors(query):
+    criteria = Q(full_name__icontains=query) | Q(contact_number__icontains=query)
+    normalized = normalize_contact(query)
+    if normalized and normalized != '+':
+        criteria |= Q(contact_number=normalized)
+    return Visitor.objects.annotate(full_name=Concat('first_name', Value(' '), 'last_name')).filter(criteria)
+
+
 @login_required
 def register_visitor_view(request):
     selected = None
@@ -111,8 +119,7 @@ def register_visitor_view(request):
     query = request.GET.get('q', '').strip()[:200]
     matches = Visitor.objects.none()
     if query:
-        matches = Visitor.objects.annotate(full_name=Concat('first_name', Value(' '), 'last_name')).filter(
-            Q(full_name__icontains=query) | Q(contact_number__icontains=query) | Q(contact_number=normalize_contact(query))).order_by('last_name', 'first_name')[:20]
+        matches = matching_visitors(query).order_by('last_name', 'first_name')[:20]
     return render(request, 'visitors/register_visitor.html', {
         'form': form, 'matches': matches, 'query': query, 'selected': selected,
         'has_offices': Office.objects.exists(),
@@ -147,7 +154,10 @@ def visitor_history_view(request):
     form = VisitFilterForm(request.GET)
     visits = form.filter(Visit.objects.select_related('visitor', 'office', 'recorded_by'))
     page = Paginator(visits.order_by('-time_in', '-pk'), 25).get_page(request.GET.get('page'))
-    return render(request, 'visitors/visitor_history.html', {'visits': page, 'page_obj': page, 'form': form})
+    query = form.cleaned_data.get('q', '') if form.is_valid() else ''
+    profiles = matching_visitors(query).order_by('last_name', 'first_name', 'pk')[:5] if query else []
+    return render(request, 'visitors/visitor_history.html', {'visits': page, 'page_obj': page, 'form': form,
+        'profile_query': query, 'matching_profiles': profiles})
 
 
 @administrator_required
@@ -192,8 +202,7 @@ def visitor_directory_view(request):
     query = request.GET.get('q', '').strip()[:200]
     visitors = Visitor.objects.annotate(full_name=Concat('first_name', Value(' '), 'last_name'))
     if query:
-        visitors = visitors.filter(Q(full_name__icontains=query) | Q(contact_number__icontains=query) |
-                                   Q(contact_number=normalize_contact(query)))
+        visitors = matching_visitors(query)
     page = Paginator(visitors.order_by('last_name', 'first_name', 'pk'), 25).get_page(request.GET.get('page'))
     return render(request, 'visitors/visitor_directory.html', {'page_obj': page, 'query': query})
 

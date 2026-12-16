@@ -23,8 +23,9 @@ def analytics_context(visits, form):
 
     earliest = visits.aggregate(first=Min('time_in'))['first']
     today = timezone.localdate()
-    start = form.cleaned_data.get('date_from') or (timezone.localdate(earliest) if earliest else today - timedelta(days=29))
-    end = form.cleaned_data.get('date_to') or max(start, today)
+    requested_end = form.cleaned_data.get('date_to')
+    start = form.cleaned_data.get('date_from') or (timezone.localdate(earliest) if earliest else (requested_end or today) - timedelta(days=29))
+    end = requested_end or max(start, today)
     span = (end - start).days
     if span <= 31:
         trunc, interval, pattern = TruncDate, 'Daily', '%b %d'

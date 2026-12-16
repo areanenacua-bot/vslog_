@@ -51,7 +51,7 @@
 <section class="card"><div class="panel-heading"><div><h2>Period insights</h2><p>Highlights from these visitor records</p></div></div>
 <dl class="analytics-insights"><div><dt>Average completed visit</dt><dd>{{ average_duration }}</dd><small>Arrival to departure, completed visits only</small></div>
 <div><dt>Busiest arrival day</dt><dd>{% if peak %}{{ peak.day|date:'M j, Y' }}{% else %}No arrivals{% endif %}</dd>{% if peak %}<small>{{ peak.total }} arrival{{ peak.total|pluralize }} &middot; earliest day shown when tied</small>{% endif %}</div>
-<div><dt>Leading destination</dt><dd>{% if leading_office %}{{ leading_office.office__office_name }}{% else %}No visits{% endif %}</dd>{% if leading_office %}<small>{{ leading_office.total }} selected visit{{ leading_office.total|pluralize }}</small>{% endif %}</div></dl>
+</dl>
 </section>
 </div>
 {% endblock %}
